@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Alianzas Corporativas | Datastar</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Authentication Wrapper -->
+    <div class="auth-wrapper" id="authWrapper">
+        <div class="auth-container">
+            <!-- View 1: Welcome -->
+            <div class="auth-view active" id="viewWelcome">
+                <img src="logo.png" alt="Datastar Alianzas" class="auth-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <h1 class="fallback-logo" style="display:none; color: var(--primary-color); font-weight: 800; letter-spacing: 1px; margin-bottom: 30px;">ALIANZAS</h1>
+                <h2 style="margin-bottom: 25px;">Bienvenido</h2>
+                <div class="auth-buttons">
+                    <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 14px; font-size: 1.05rem;" onclick="showAuthView('viewPinEntry')">
+                        <i class="fa-solid fa-lock"></i> Acceder con un PIN
+                    </button>
+                    <button class="btn btn-secondary" style="width: 100%; justify-content: center; padding: 14px; margin-top: 15px; font-size: 1.05rem;" onclick="showAuthView('viewEmailRequest')">
+                        <i class="fa-solid fa-key"></i> Obtener un PIN nuevo
+                    </button>
+                </div>
+            </div>
+
+            <!-- View 2: PIN Entry -->
+            <div class="auth-view" id="viewPinEntry">
+                <button class="back-btn" onclick="showAuthView('viewWelcome')"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+                <i class="fa-solid fa-lock lock-icon"></i>
+                <h2>Ingresa tu PIN</h2>
+                <p>Ingresa tu código de 6 dígitos para continuar.</p>
+                <div class="pin-inputs" id="pinInputs">
+                    <input type="password" maxlength="1" class="pin-box">
+                    <input type="password" maxlength="1" class="pin-box">
+                    <input type="password" maxlength="1" class="pin-box">
+                    <input type="password" maxlength="1" class="pin-box">
+                    <input type="password" maxlength="1" class="pin-box">
+                    <input type="password" maxlength="1" class="pin-box">
+                </div>
+                <p class="error-msg" id="pinError">Código incorrecto</p>
+            </div>
+
+            <!-- View 3: Email Request (Account Creation) -->
+            <div class="auth-view" id="viewEmailRequest">
+                <button class="back-btn" onclick="showAuthView('viewWelcome')"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+                <i class="fa-solid fa-user-plus lock-icon"></i>
+                <h2>Crear Cuenta</h2>
+                <p>Ingresa tus datos corporativos. Te enviaremos un enlace seguro para crear tu PIN.</p>
+                <form id="emailForm" style="margin-top: 5px; text-align: left;">
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                        <input type="text" id="regName" class="auth-input" placeholder="Nombre" required>
+                        <input type="text" id="regSurname" class="auth-input" placeholder="Apellido" required>
+                    </div>
+                    <input type="email" id="regEmail" class="auth-input" placeholder="tu@datastar.com.ar" required style="margin-bottom: 5px;">
+                    <p class="error-msg" id="domainError" style="text-align:center; margin-bottom:15px; font-size: 0.85rem;">Solamente correos @datastar.com.ar permitidos</p>
+
+                    <button type="submit" id="btnSendEmail" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px; margin-top: 5px;">
+                        Verificar y Enviar Enlace
+                    </button>
+                </form>
+            </div>
+
+            <!-- View 4: Email Sent Success -->
+            <div class="auth-view" id="viewEmailSent">
+                <i class="fa-solid fa-paper-plane lock-icon" style="color: var(--success); text-shadow: 0 0 20px rgba(158,206,106,0.4);"></i>
+                <h2>¡Enlace Enviado!</h2>
+                <p>Verifica tu bandeja de entrada o carpeta de spam. Sigue el enlace que enviamos a tu correo para habilitar tu código PIN seguro.</p>
+                
+                <div style="margin-top: 30px;">
+                    <button class="btn btn-secondary" style="width: 100%; justify-content: center; padding: 12px;" onclick="showAuthView('viewWelcome')">
+                        <i class="fa-solid fa-house"></i> Volver al Inicio
+                    </button>
+                </div>
+            </div>
+
+            <!-- View 5: Set New PIN -->
+            <div class="auth-view" id="viewNewPin">
+                <i class="fa-solid fa-shield-halved lock-icon"></i>
+                <h2>Configurar tu PIN</h2>
+                <p>Define tu nuevo código de 6 dígitos para acceder.</p>
+                <div class="pin-inputs" id="newPinInputs" style="margin-bottom: 15px;">
+                    <input type="password" maxlength="1" class="pin-box new-pin">
+                    <input type="password" maxlength="1" class="pin-box new-pin">
+                    <input type="password" maxlength="1" class="pin-box new-pin">
+                    <input type="password" maxlength="1" class="pin-box new-pin">
+                    <input type="password" maxlength="1" class="pin-box new-pin">
+                    <input type="password" maxlength="1" class="pin-box new-pin">
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px; text-align: left;">Confirma tu nuevo PIN:</p>
+                <div class="pin-inputs" id="confirmPinInputs" style="margin-bottom: 10px;">
+                    <input type="password" maxlength="1" class="pin-box conf-pin">
+                    <input type="password" maxlength="1" class="pin-box conf-pin">
+                    <input type="password" maxlength="1" class="pin-box conf-pin">
+                    <input type="password" maxlength="1" class="pin-box conf-pin">
+                    <input type="password" maxlength="1" class="pin-box conf-pin">
+                    <input type="password" maxlength="1" class="pin-box conf-pin">
+                </div>
+                <p class="error-msg" id="newPinError">Los códigos no coinciden</p>
+                
+                <button id="btnSaveNewPin" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 20px;" onclick="handleSetNewPin()">
+                    Guardar y Entrar
+                </button>
+            </div>
+
+            <!-- View 6: Pending Approval -->
+            <div class="auth-view" id="viewPending">
+                <i class="fa-solid fa-hourglass-half lock-icon" style="color: var(--warning); text-shadow: 0 0 20px rgba(241,177,90,0.4);"></i>
+                <h2>Aprobación Pendiente</h2>
+                <p>Tu cuenta protectora fue forjada con éxito. Sin embargo, el Administrador está revisando tu perfil para asignarte permisos. Podrás ingresar con tu PIN una vez aprobado.</p>
+                <div style="margin-top: 30px;">
+                    <button class="btn btn-secondary" style="width: 100%; justify-content: center; padding: 12px;" onclick="showAuthView('viewWelcome')">
+                        <i class="fa-solid fa-arrow-left"></i> Volver al Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container" id="appContainer" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="logo.png" alt="Alianzas Logo" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <span class="logo-text" style="display:none; color: var(--primary-color); font-weight: 800; font-size: 1.5rem; letter-spacing: 1px;">ALIANZAS</span>
+            </div>
+            
+            <div class="sidebar-menu">
+                <p class="menu-label">NUESTROS PARTNERS</p>
+                <ul class="partner-list" id="partnerList">
+                    <!-- Javascript will render vendors here -->
+                </ul>
+            </div>
+            
+            <button class="toggle-btn" id="toggleBtn" title="Colapsar menú">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="mobile-toggle" id="mobileToggle">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">Gestión de Alianza</h1>
+                </div>
+                <div class="header-right" style="position: relative;">
+                    <button class="user-profile-btn" id="userProfileBtn" onclick="toggleProfileDropdown()">
+                        <div id="userAvatarImg" class="avatar-initials">M</div>
+                        <span id="userNameDisplay">Matías</span>
+                        <i class="fa-solid fa-chevron-down toggle-icon"></i>
+                    </button>
+                    <!-- Profile Dropdown -->
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="dropdown-header">
+                            <strong id="dropName">Matías</strong>
+                            <span id="dropEmail">matias@datastar.com.ar</span>
+                        </div>
+                        <div class="dropdown-body" id="dropdownBody">
+                            <!-- Inyectado dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper" id="contentWrapper">
+                <!-- Data will be populated here by JS -->
+                <div class="empty-state">
+                    <i class="fa-solid fa-building-circle-check"></i>
+                    <h2>Selecciona un partner</h2>
+                    <p>Elige una alianza corporativa del panel lateral para gestionar su información, objetivos y fondos.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Información</h2>
+                <button class="close-modal" id="closeModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editVendorId">
+                <div class="form-group">
+                    <label for="editLevel">Nivel de Alianza</label>
+                    <input type="text" id="editLevel" required>
+                </div>
+                <div class="form-group">
+                    <label for="editRevenue">Revenue Targets (USD)</label>
+                    <input type="number" id="editRevenue" required>
+                </div>
+                <div class="form-group">
+                    <label for="editMdf">Fondos MDF (USD)</label>
+                    <input type="number" id="editMdf" required>
+                </div>
+                <div class="form-group">
+                    <label for="editFyEnd">Mes de Cierre Año Fiscal</label>
+                    <input type="text" id="editFyEnd" placeholder="Ej. Junio" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change PIN Modal -->
+    <div class="modal-overlay" id="changePinModal">
+        <div class="modal-content" style="max-width: 400px; padding: 40px;">
+            <div class="modal-header" style="margin-bottom: 25px;">
+                <h2>Cambiar PIN</h2>
+                <button class="close-modal" onclick="closeChangePinModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="changePinForm">
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">PIN Actual</label>
+                    <input type="password" id="cpCurrent" maxlength="6" required style="letter-spacing: 12px; text-align: center; font-size: 1.8rem; font-weight: bold; background: var(--bg-dark);">
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">Nuevo PIN</label>
+                    <input type="password" id="cpNew" maxlength="6" required style="letter-spacing: 12px; text-align: center; font-size: 1.8rem; font-weight: bold; background: var(--bg-dark);">
+                </div>
+                <div class="form-group" style="margin-bottom: 10px;">
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">Confirmar Nuevo PIN</label>
+                    <input type="password" id="cpConfirm" maxlength="6" required style="letter-spacing: 12px; text-align: center; font-size: 1.8rem; font-weight: bold; background: var(--bg-dark);">
+                </div>
+                <p class="error-msg" id="cpError" style="margin-bottom: 20px; text-align: center;">Error</p>
+                <div class="modal-actions" style="margin-top: 0;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;">Actualizar Seguridad</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Permissions Modal -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal-content" style="max-width: 650px; padding: 30px;">
+            <div class="modal-header">
+                <h2>Control Global de Accesos</h2>
+                <button class="close-modal" onclick="closeAdminModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: -15px; margin-bottom: 15px;">Vista exclusiva de Administrador. Aprueba o deniega el acceso a la infraestructura de Datastar.</p>
+            <div class="admin-user-list" id="adminUserList" style="max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+                <div style="text-align:center; padding: 20px; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Contactando red mundial...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <!-- Application Logic -->
+    <script type="module" src="script.js"></script>
+</body>
+</html>
